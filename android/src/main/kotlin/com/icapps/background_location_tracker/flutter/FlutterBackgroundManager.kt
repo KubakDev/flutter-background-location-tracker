@@ -49,6 +49,7 @@ internal object FlutterBackgroundManager {
         data["course_accuracy"] = -1.0
         data["speed"] = if (location.hasSpeed()) location.speed else -1.0
         data["speed_accuracy"] = -1.0
+        data["time"] = location.time
         data["logging_enabled"] = SharedPrefsUtil.isLoggingEnabled(ctx)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -132,6 +133,7 @@ internal object FlutterBackgroundManager {
         data["course_accuracy"] = -1.0
         data["speed"] = if (location.hasSpeed()) location.speed else -1.0
         data["speed_accuracy"] = -1.0
+        data["time"] = location.time
         data["logging_enabled"] = SharedPrefsUtil.isLoggingEnabled(ctx)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

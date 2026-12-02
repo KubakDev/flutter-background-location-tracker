@@ -46,9 +46,10 @@ class BackgroundChannel {
         data['course_accuracy'] as double; // ignore: avoid_as
     final speed = data['speed'] as double; // ignore: avoid_as
     final speedAccuracy = data['speed_accuracy'] as double; // ignore: avoid_as
-    final now = DateTime.now();
-
-    final time = now.millisecondsSinceEpoch; // ignore: avoid_as
+    final fixTime = data['time'] as num?; // ignore: avoid_as
+    final time = fixTime != null && fixTime > 0
+        ? fixTime.toInt()
+        : DateTime.now().millisecondsSinceEpoch;
     await callback(
       BackgroundLocationUpdateData(
         lat: lat,

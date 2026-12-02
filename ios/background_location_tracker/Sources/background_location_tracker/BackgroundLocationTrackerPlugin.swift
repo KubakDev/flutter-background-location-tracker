@@ -142,45 +142,48 @@ extension BackgroundLocationTrackerPlugin: CLLocationManagerDelegate {
     }
     
     public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.last else {
+        guard !locations.isEmpty else {
             CustomLogger.log(message: "No location ...")
             return
         }
         
-        CustomLogger.log(message: "NEW LOCATION: \(location.coordinate.latitude): \(location.coordinate.longitude)")
-        
-        var locationData: [String: Any] = [
-            "lat": location.coordinate.latitude,
-            "lon": location.coordinate.longitude,
-            "alt": location.altitude,
-            "vertical_accuracy": location.verticalAccuracy,
-            "horizontal_accuracy": location.horizontalAccuracy,
-            "course": location.course >= 0 ? location.course : (manager.heading?.trueHeading ?? -1),
-            "course_accuracy": -1,
-            "speed": location.speed,
-            "speed_accuracy": location.speedAccuracy,
-            "logging_enabled": SharedPrefsUtil.isLoggingEnabled(),
-        ]
-        
-        if #available(iOS 13.4, *) {
-            locationData["course_accuracy"] = location.courseAccuracy
-        }
-        
-        if BackgroundLocationTrackerPlugin.initializedBackgroundCallbacks {
-            CustomLogger.log(message: "INITIALIZED, ready to send location updates")
-            BackgroundLocationTrackerPlugin.sendLocationupdate(locationData: locationData)
-        } else {
-            CustomLogger.log(message: "NOT YET INITIALIZED. Cache the location data")
-            BackgroundLocationTrackerPlugin.locationData = locationData
+        for location in locations {
+            CustomLogger.log(message: "NEW LOCATION: \(location.coordinate.latitude): \(location.coordinate.longitude)")
             
-            if !BackgroundLocationTrackerPlugin.initializedBackgroundCallbacksStarted {
-                BackgroundLocationTrackerPlugin.initializedBackgroundCallbacksStarted = true
+            var locationData: [String: Any] = [
+                "lat": location.coordinate.latitude,
+                "lon": location.coordinate.longitude,
+                "alt": location.altitude,
+                "vertical_accuracy": location.verticalAccuracy,
+                "horizontal_accuracy": location.horizontalAccuracy,
+                "course": location.course >= 0 ? location.course : (manager.heading?.trueHeading ?? -1),
+                "course_accuracy": -1,
+                "speed": location.speed,
+                "speed_accuracy": location.speedAccuracy,
+                "time": Int(location.timestamp.timeIntervalSince1970 * 1000),
+                "logging_enabled": SharedPrefsUtil.isLoggingEnabled(),
+            ]
             
-                guard let flutterEngine = BackgroundLocationTrackerPlugin.getFlutterEngine() else {
-                    CustomLogger.log(message: "No Flutter engine available ...")
-                    return
+            if #available(iOS 13.4, *) {
+                locationData["course_accuracy"] = location.courseAccuracy
+            }
+            
+            if BackgroundLocationTrackerPlugin.initializedBackgroundCallbacks {
+                CustomLogger.log(message: "INITIALIZED, ready to send location updates")
+                BackgroundLocationTrackerPlugin.sendLocationupdate(locationData: locationData)
+            } else {
+                CustomLogger.log(message: "NOT YET INITIALIZED. Cache the location data")
+                BackgroundLocationTrackerPlugin.locationData = locationData
+                
+                if !BackgroundLocationTrackerPlugin.initializedBackgroundCallbacksStarted {
+                    BackgroundLocationTrackerPlugin.initializedBackgroundCallbacksStarted = true
+                
+                    guard let flutterEngine = BackgroundLocationTrackerPlugin.getFlutterEngine() else {
+                        CustomLogger.log(message: "No Flutter engine available ...")
+                        return
+                    }
+                    BackgroundLocationTrackerPlugin.initBackgroundMethodChannel(flutterEngine: flutterEngine)
                 }
-                BackgroundLocationTrackerPlugin.initBackgroundMethodChannel(flutterEngine: flutterEngine)
             }
         }
     }
