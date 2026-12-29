@@ -1,23 +1,20 @@
 package com.icapps.background_location_tracker
 
 import android.content.Context
-import android.location.Location
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.OnLifecycleEvent
 import com.icapps.background_location_tracker.ext.checkRequiredFields
-import com.icapps.background_location_tracker.flutter.FlutterBackgroundManager
 import com.icapps.background_location_tracker.service.LocationServiceConnection
-import com.icapps.background_location_tracker.service.LocationUpdateListener
 import com.icapps.background_location_tracker.utils.Logger
 import com.icapps.background_location_tracker.utils.NotificationUtil
 import com.icapps.background_location_tracker.utils.SharedPrefsUtil
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-internal class MethodCallHelper(private val ctx: Context) : MethodChannel.MethodCallHandler, LifecycleObserver, LocationUpdateListener {
+internal class MethodCallHelper(private val ctx: Context) : MethodChannel.MethodCallHandler, LifecycleObserver {
 
-    private var serviceConnection = LocationServiceConnection(this)
+    private var serviceConnection = LocationServiceConnection()
 
     fun handle(call: MethodCall, result: MethodChannel.Result) = when (call.method) {
         "initialize" -> initialize(ctx, call, result)
@@ -115,22 +112,10 @@ internal class MethodCallHelper(private val ctx: Context) : MethodChannel.Method
         serviceConnection.bound(ctx)
     }
 
-    @OnLifecycleEvent(Lifecycle.Event.ON_RESUME)
-    fun onResume() {
-        serviceConnection.onResume(ctx)
-    }
-
-    @OnLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-    fun onPause() {
-        serviceConnection.onPause(ctx)
-    }
-
     @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
     fun onStop() {
         serviceConnection.onStop(ctx)
     }
-
-    override fun onLocationUpdate(location: Location) = FlutterBackgroundManager.sendLocation(ctx, location)
 
     companion object {
         private val TAG = MethodCallHelper::class.java.simpleName

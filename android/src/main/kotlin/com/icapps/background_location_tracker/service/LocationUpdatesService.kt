@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -230,17 +229,11 @@ internal class LocationUpdatesService : Service() {
         Logger.debug(TAG, "New location: $location")
         this.location = location
 
-        if (serviceIsRunningInForeground(this)) {
-            if (SharedPrefsUtil.isNotificationLocationUpdatesEnabled(applicationContext)) {
-                Logger.debug(TAG, "Service is running the foreground & notification updates are enabled. So we update the notification")
-                NotificationUtil.showNotification(this, location)
-            }
-            FlutterBackgroundManager.sendLocation(applicationContext, location)
-        } else {
-            val intent = Intent(ACTION_BROADCAST)
-            intent.putExtra(EXTRA_LOCATION, location)
-            LocalBroadcastManager.getInstance(applicationContext).sendBroadcast(intent)
+        if (serviceIsRunningInForeground(this) && SharedPrefsUtil.isNotificationLocationUpdatesEnabled(applicationContext)) {
+            Logger.debug(TAG, "Service is running the foreground & notification updates are enabled. So we update the notification")
+            NotificationUtil.showNotification(this, location)
         }
+        FlutterBackgroundManager.sendLocation(applicationContext, location)
     }
 
     /**
@@ -302,8 +295,6 @@ internal class LocationUpdatesService : Service() {
         private const val PACKAGE_NAME = "com.icapps.background_location_tracker"
         private val TAG = LocationUpdatesService::class.java.simpleName
 
-        const val ACTION_BROADCAST = "$PACKAGE_NAME.broadcast"
-        const val EXTRA_LOCATION = "$PACKAGE_NAME.location"
         const val EXTRA_STARTED_FROM_NOTIFICATION = "$PACKAGE_NAME.started_from_notification"
     }
 }
